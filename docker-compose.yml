@@ -37,12 +37,11 @@ services:
       - "8081:8081"   # Artifactory API и docker-репозитории (path-метод)
       - "8082:8082"   # веб-интерфейс (router)
     volumes:
-      - artifactory_data:/var/opt/jfrog/artifactory
       # Ключи кластера: без них JCR падает при первом запуске
       # (Missing MasterKey/JoinKey). Сгенерированы заранее
       # (openssl rand -hex 32), только для лабораторного стенда!
-      - ./jcr-keys/master.key:/opt/jfrog/artifactory/var/etc/security/master.key
-      - ./jcr-keys/join.key:/opt/jfrog/artifactory/var/etc/security/join.key
+      - artifactory_data:/var/opt/jfrog/artifactory
+      - ./jcr-keys:/var/opt/jfrog/artifactory/etc/security
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8082/router/api/v1/system/health"]
