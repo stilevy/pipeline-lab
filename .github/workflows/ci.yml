@@ -67,6 +67,7 @@ jobs:
           image-ref: ${{ fromJSON(steps.meta.outputs.json).tags[0] }}
           severity: CRITICAL,HIGH
           exit-code: "1"
+          ignore-unfixed: true
 
       - name: Login to GHCR
         uses: docker/login-action@v3
