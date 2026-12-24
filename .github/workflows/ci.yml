@@ -14,6 +14,7 @@ permissions:
 jobs:
   lint-test:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -36,10 +37,21 @@ jobs:
 
     outputs:
       tags: ${{ steps.meta.outputs.tags }}
-      version: ${{ steps.meta.outputs.version }}
+      version: ${{ steps.version.outputs.value }}
 
     steps:
       - uses: actions/checkout@v4
+
+      - name: Determine app version
+        id: version
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="$GITHUB_SHA"
+          fi
+
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Docker metadata
         id: meta
@@ -60,7 +72,7 @@ jobs:
           context: app
           load: true
           push: false
-          build-args: APP_VERSION=${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+          build-args: APP_VERSION=${{ steps.version.outputs.value }}
           tags: ${{ steps.meta.outputs.tags }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -85,7 +97,7 @@ jobs:
         with:
           context: app
           push: true
-          build-args: APP_VERSION=${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+          build-args: APP_VERSION=${{ steps.version.outputs.value }}
           tags: ${{ steps.meta.outputs.tags }}
           cache-from: type=gha
 
@@ -109,8 +121,8 @@ jobs:
           docker pull "$IMAGE"
 
           docker run -d --name smoke-app \
-                -p 8000:8000 "$IMAGE"
-          
+            -p 8000:8000 "$IMAGE"
+
       - name: Health check
         run: |
           curl -fsS --retry 10 --retry-delay 2 \
@@ -121,6 +133,7 @@ jobs:
         env:
           EXPECTED_VERSION: ${{ needs.docker.outputs.version }}
         run: |
+          test -n "$EXPECTED_VERSION"
           echo "Expected version: $EXPECTED_VERSION"
           RESPONSE=$(curl -fsS http://localhost:8000)
           echo "Actual response: $RESPONSE"
