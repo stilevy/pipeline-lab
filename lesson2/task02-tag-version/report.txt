@@ -17,3 +17,8 @@ on:
             type=sha
             type=semver,pattern={{version}}
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+
+
+
+❯ curl localhost:8080
+{"service":"demo-app","version":"a6c63bda83c39c19c5380c489a1f34cdf7850305"}

@@ -1,0 +1,19 @@
+После включения параметра ignore-unfixed: true сканирование Trivy не выявило уязвимостей уровней HIGH и CRITICAL с доступными исправлениями. 
+Поэтому дополнительное обновление системных пакетов в Dockerfile и создание файла .trivyignore не потребовались
+
+
+- name: Scan image with Trivy
+  uses: aquasecurity/trivy-action@v0.36.0
+  with:
+    image-ref: ${{ fromJSON(steps.meta.outputs.json).tags[0] }}
+    severity: CRITICAL,HIGH
+    exit-code: "1"
+    ignore-unfixed: true
+
+
+
+Dockerfile:
+
+RUN apt-get update && \
+    apt-get install -y --only-upgrade PACKAGE_NAME && \
+    rm -rf /var/lib/apt/lists/*
