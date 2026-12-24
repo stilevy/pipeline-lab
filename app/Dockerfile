@@ -2,10 +2,6 @@
 # чем это грозит, и мы починим его вместе с преподавателем (занятие 1, шаг 4).
 FROM python:3.12-slim
 
-RUN apt-get update && \
-    apt-get install -y --only-upgrade PACKAGE_NAME && \
-    rm -rf /var/lib/apt/lists/*
-
 WORKDIR /app
 
 COPY requirements.txt .
