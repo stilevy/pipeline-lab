@@ -1,0 +1,28 @@
+❯ jf rt docker-promote \
+  pipeline-lab \
+  docker-staging-local \
+  docker-release-local \
+  --source-tag=0.2.0 \
+  --copy=true
+15:20:27 [🔵Info] Promoted image pipeline-lab to: docker-release-local repository.
+
+
+
+docker-compose.yml:
+
+services:
+  app:
+    image: localhost:8081/docker-release-local/pipeline-lab:0.2.0
+    platform: linux/amd64
+    container_name: demo-app
+    ports:
+      - "8080:8000"
+    restart: unless-stopped
+
+
+
+❯ curl localhost:8080/health
+{"status":"ok"}
+
+❯ curl localhost:8080
+{"service":"demo-app","version":"0.2.0"}
