@@ -121,7 +121,10 @@ jobs:
         env:
           EXPECTED_VERSION: ${{ needs.docker.outputs.version }}
         run: |
-          curl -fsS http://localhost:8000 | grep -F "$EXPECTED_VERSION"
+          echo "Expected version: $EXPECTED_VERSION"
+          RESPONSE=$(curl -fsS http://localhost:8000)
+          echo "Actual response: $RESPONSE"
+          echo "$RESPONSE" | grep -F "$EXPECTED_VERSION"
 
       - name: Show container logs on failure
         if: failure()
