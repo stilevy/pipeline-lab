@@ -34,6 +34,10 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'push'
 
+    outputs:
+      tags: ${{ steps.meta.outputs.tags }}
+      version: ${{ steps.meta.outputs.version }}
+
     steps:
       - uses: actions/checkout@v4
 
@@ -84,4 +88,35 @@ jobs:
           build-args: APP_VERSION=${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
           tags: ${{ steps.meta.outputs.tags }}
           cache-from: type=gha
+
+  smoke:
+    needs: docker
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull and run image
+        env:
+          TAGS: ${{ needs.docker.outputs.tags }}
+        run: |
+          IMAGE=$(echo "$TAGS" | grep -E ':sha-[0-9a-f]+$')
+          docker pull "$IMAGE"
+          docker run -d --name smoke-app -p 8000:8000 "$IMAGE"
+
+      - name: Health check
+        run: |
+          curl -fsS --retry 10 --retry-delay 2 \
+            --retry-connrefused http://localhost:8000/health
+
+      - name: Version check
+        env:
+          EXPECTED_VERSION: ${{ needs.docker.outputs.version }}
+        run: |
+          curl -fsS http://localhost:8000 | grep -F "$EXPECTED_VERSION"
 
