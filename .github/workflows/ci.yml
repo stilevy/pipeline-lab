@@ -109,7 +109,6 @@ jobs:
           docker pull "$IMAGE"
 
           docker run -d --name smoke-app \
-                -e SMOKE_FORCE_FAIL=1 \
                 -p 8000:8000 "$IMAGE"
           
       - name: Health check
