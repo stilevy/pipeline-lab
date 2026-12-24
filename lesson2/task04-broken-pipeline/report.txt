@@ -1,0 +1,22 @@
+фикс 1: выравнял отступы
+
+      - run: pip install -r app/requirements-dev.txt
+      - run: ruff check app
+      - run: pytest app/tests -v
+
+
+фикс 2: название образа должно быть строчными буквами
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/demo-app
+
+
+фикс 3: нужно залогиниться в GHRC перед публикованием образа
+
+- name: Login to GHCR
+  uses: docker/login-action@v3
+  with:
+    registry: ghcr.io
+    username: ${{ github.actor }}
+    password: ${{ secrets.GITHUB_TOKEN }}
+
